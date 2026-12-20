@@ -1,18 +1,22 @@
 # markers
 
-Highlight TODO-style markers in the current Kawi buffer, add gutter signs, and show a marker count in the status line.
+Highlight comment tags in the current Kawi buffer, add gutter signs, and show a marker count in the status line.
 
 ## What it does
 
-The plugin scans the current buffer for these uppercase markers:
+The plugin scans the current buffer for these uppercase tags. Aliases share a category, highlight, gutter sign, and count:
 
-- `TODO`
-- `FIXME`
-- `HACK`
-- `NOTE`
-- `XXX`
+| Tag | Aliases |
+| --- | --- |
+| `FIX` | `FIXME`, `BUG`, `FIXIT`, `ISSUE` |
+| `TODO` | |
+| `HACK` | |
+| `WARN` | `WARNING`, `XXX` |
+| `PERF` | `OPTIM`, `PERFORMANCE`, `OPTIMIZE` |
+| `NOTE` | `INFO` |
+| `TEST` | `TESTING`, `PASSED`, `FAILED` |
 
-Each marker gets a padded badge with the colon blended into its background, and the rest of the comment is shown in the same color with italics. Lines with markers get one gutter sign. The status line shows the total marker count while the buffer has at least one marker.
+Each marker gets a padded badge with the colon blended into its background, and the rest of the comment is shown in the same color with italics. Aliases use the canonical tag name in summaries. Lines with markers get one gutter sign for the highest-severity category on the line. The status line shows the total marker count while the buffer has at least one marker.
 
 The plugin adds one command:
 
@@ -33,7 +37,7 @@ If this plugin is published at `github.com/OWNER/kawi-markers-plugin`, install i
 To install a specific release:
 
 ```text
-:plugin install OWNER/kawi-markers-plugin@v0.1.5
+:plugin install OWNER/kawi-markers-plugin@v0.2.0
 ```
 
 Replace `OWNER` with the GitHub account that owns the repository.
@@ -45,7 +49,7 @@ Replace `OWNER` with the GitHub account that owns the repository.
 3. The marker is highlighted, a gutter sign appears, and the status line shows the total count.
 4. Run `:markers.scan` to refresh and show a summary message.
 
-Marker matching is case-sensitive and requires word boundaries. `TODO` matches, while `TODOLIST` and `todo` do not.
+Marker matching is case-sensitive and requires word boundaries. `TODO` matches, while `TODOLIST` and `todo` do not. Aliases that start with another alias, such as `WARNING` and `WARN`, produce one marker.
 
 ## Settings
 
@@ -82,6 +86,6 @@ The plugin does not write to the buffer, read files, spawn processes, or use the
 
 - Plugin API: 1
 - Runtime: WebAssembly
-- SDK: `kawi-plugin-sdk` 0.8.0
+- SDK: `kawi-plugin-sdk` 0.14.0
 
 For local development and release steps, see [DEVELOPING.md](DEVELOPING.md).
