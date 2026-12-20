@@ -1,3 +1,4 @@
+use kawi_plugin_sdk::exports::kawi::plugin::callback_handler::{Callback, Guest as CallbackGuest};
 use kawi_plugin_sdk::exports::kawi::plugin::lifecycle::Guest;
 use kawi_plugin_sdk::types::{Argument, Error, Event, SettingValue, State};
 use kawi_plugin_sdk::{
@@ -19,7 +20,7 @@ const STALE_RETRY_LIMIT: usize = 2;
 struct Plugin;
 
 impl Guest for Plugin {
-    fn init(host_protocol: u32) -> Result<(), Error> {
+    async fn init(host_protocol: u32) -> Result<(), Error> {
         if host_protocol == PROTOCOL_VERSION {
             Ok(())
         } else {
@@ -30,7 +31,7 @@ impl Guest for Plugin {
         }
     }
 
-    fn invoke_command(id: String, _args: Vec<Argument>) -> Result<Argument, Error> {
+    async fn invoke_command(id: String, _args: Vec<Argument>) -> Result<Argument, Error> {
         if id != COMMAND_ID {
             return Err(plugin_error(INVALID_PARAMS, "unknown command"));
         }
@@ -47,7 +48,7 @@ impl Guest for Plugin {
         }
     }
 
-    fn on_event(event: Event) {
+    async fn on_event(event: Event) {
         if matches!(event, Event::DiagnosticsChanged(_)) {
             return;
         }
@@ -104,6 +105,12 @@ fn plugin_error(code: i32, message: &str) -> Error {
         code,
         message: message.to_string(),
         capability: None,
+    }
+}
+
+impl CallbackGuest for Plugin {
+    async fn on_callback(_callback: Callback) -> Result<(), Error> {
+        Ok(())
     }
 }
 
