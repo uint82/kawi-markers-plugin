@@ -2,68 +2,9 @@ use std::collections::BTreeMap;
 
 use kawi_plugin_sdk::types::DecorationStyle;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Kind {
-    Note,
-    Xxx,
-    Todo,
-    Hack,
-    Fixme,
-}
+mod kind;
 
-impl Kind {
-    pub const ALL: [Self; 5] = [Self::Todo, Self::Fixme, Self::Hack, Self::Note, Self::Xxx];
-
-    pub fn keyword(self) -> &'static str {
-        match self {
-            Self::Note => "NOTE",
-            Self::Xxx => "XXX",
-            Self::Todo => "TODO",
-            Self::Hack => "HACK",
-            Self::Fixme => "FIXME",
-        }
-    }
-
-    pub fn group(self) -> &'static str {
-        match self {
-            Self::Note => "note",
-            Self::Xxx => "xxx",
-            Self::Todo => "todo",
-            Self::Hack => "hack",
-            Self::Fixme => "fixme",
-        }
-    }
-
-    pub fn colon_group(self) -> &'static str {
-        match self {
-            Self::Note => "note_colon",
-            Self::Xxx => "xxx_colon",
-            Self::Todo => "todo_colon",
-            Self::Hack => "hack_colon",
-            Self::Fixme => "fixme_colon",
-        }
-    }
-
-    pub fn text_group(self) -> &'static str {
-        match self {
-            Self::Note => "note_text",
-            Self::Xxx => "xxx_text",
-            Self::Todo => "todo_text",
-            Self::Hack => "hack_text",
-            Self::Fixme => "fixme_text",
-        }
-    }
-
-    pub fn sign(self) -> &'static str {
-        match self {
-            Self::Note => "N",
-            Self::Xxx => "X",
-            Self::Todo => "T",
-            Self::Hack => "H",
-            Self::Fixme => "!",
-        }
-    }
-}
+pub use kind::Kind;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Marker {
@@ -79,11 +20,7 @@ pub struct Marker {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Counts {
-    pub todo: usize,
-    pub fixme: usize,
-    pub hack: usize,
-    pub note: usize,
-    pub xxx: usize,
+    by_kind: [usize; Kind::ALL.len()],
 }
 
 impl Counts {
@@ -96,23 +33,16 @@ impl Counts {
     }
 
     pub fn total(&self) -> usize {
-        self.todo + self.fixme + self.hack + self.note + self.xxx
+        self.by_kind.iter().sum()
     }
 
     pub fn style(&self) -> DecorationStyle {
-        if self.fixme > 0 {
-            DecorationStyle::Error
-        } else if self.hack > 0 {
-            DecorationStyle::Warning
-        } else if self.todo > 0 {
-            DecorationStyle::Info
-        } else if self.xxx > 0 {
-            DecorationStyle::Accent
-        } else if self.note > 0 {
-            DecorationStyle::Success
-        } else {
-            DecorationStyle::Muted
-        }
+        Kind::ALL
+            .into_iter()
+            .filter(|kind| self.count(*kind) > 0)
+            .max()
+            .map(Kind::style)
+            .unwrap_or(DecorationStyle::Muted)
     }
 
     pub fn status_text(&self) -> String {
@@ -127,28 +57,19 @@ impl Counts {
         format!("{} markers: {details}", self.total())
     }
 
+    fn count(&self, kind: Kind) -> usize {
+        self.by_kind[kind as usize]
+    }
+
     fn add(&mut self, kind: Kind) {
-        match kind {
-            Kind::Note => self.note += 1,
-            Kind::Xxx => self.xxx += 1,
-            Kind::Todo => self.todo += 1,
-            Kind::Hack => self.hack += 1,
-            Kind::Fixme => self.fixme += 1,
-        }
+        self.by_kind[kind as usize] += 1;
     }
 
     fn details(&self) -> String {
-        let entries = [
-            ("TODO", self.todo),
-            ("FIXME", self.fixme),
-            ("HACK", self.hack),
-            ("NOTE", self.note),
-            ("XXX", self.xxx),
-        ];
-        entries
+        Kind::ALL
             .into_iter()
-            .filter(|(_, count)| *count > 0)
-            .map(|(label, count)| format!("{label} {count}"))
+            .filter(|kind| self.count(*kind) > 0)
+            .map(|kind| format!("{} {}", kind.label(), self.count(kind)))
             .collect::<Vec<_>>()
             .join(", ")
     }
@@ -184,15 +105,16 @@ pub fn sign_lines(markers: &[Marker]) -> Vec<(u32, Kind)> {
 }
 
 fn collect_line(line: u32, text: &str, kind: Kind, markers: &mut Vec<Marker>) {
-    for (start, _) in text.match_indices(kind.keyword()) {
-        let end = start + kind.keyword().len();
-        if !has_word_boundaries(text, start, end) {
-            continue;
+    for keyword in kind.keywords() {
+        for (start, matched) in text.match_indices(*keyword) {
+            let end = start + matched.len();
+            if !has_word_boundaries(text, start, end) {
+                continue;
+            }
+            if let Some(marker) = marker(line, text, kind, start, end) {
+                markers.push(marker);
+            }
         }
-        let Some(marker) = marker(line, text, kind, start, end) else {
-            continue;
-        };
-        markers.push(marker);
     }
 }
 
@@ -262,5 +184,7 @@ fn is_word_character(character: char) -> bool {
     character.is_alphanumeric() || character == '_'
 }
 
+#[cfg(test)]
+mod alias_tests;
 #[cfg(test)]
 mod tests;

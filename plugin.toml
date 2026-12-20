@@ -1,10 +1,10 @@
 name = "markers"
-version = "0.1.5"
+version = "0.2.0"
 protocol = 1
 runtime = "wasm"
-description = "Highlight TODO markers, add gutter signs, and show marker counts"
+description = "Highlight FIX, TODO, HACK, WARN, PERF, NOTE, and TEST comment markers"
 component = "markers.wasm"
-sha256 = "sha256:a0704dd26b0c89b31d25f0fb478d5cc95112bec55461baac603a8dee399b2d27"
+sha256 = "sha256:348849de27be4d7654d6fc6798ef3adb605337552f2382f52324cf40358f205a"
 timeout_ms = 5000
 subscribes = ["buffer_changed", "buffer_opened", "file_opened", "file_saved", "buffer_closed"]
 
@@ -18,6 +18,18 @@ buffer_changed = 50
 "ui.statusline" = true
 
 [[decorations]]
+id = "fix"
+color = "error"
+fill = "both"
+italic = true
+
+[[decorations]]
+id = "fix_text"
+color = "error"
+fill = "foreground"
+italic = true
+
+[[decorations]]
 id = "todo"
 color = "info"
 fill = "both"
@@ -26,18 +38,6 @@ italic = true
 [[decorations]]
 id = "todo_text"
 color = "info"
-fill = "foreground"
-italic = true
-
-[[decorations]]
-id = "fixme"
-color = "error"
-fill = "both"
-italic = true
-
-[[decorations]]
-id = "fixme_text"
-color = "error"
 fill = "foreground"
 italic = true
 
@@ -54,6 +54,30 @@ fill = "foreground"
 italic = true
 
 [[decorations]]
+id = "warn"
+color = "warning"
+fill = "both"
+italic = true
+
+[[decorations]]
+id = "warn_text"
+color = "warning"
+fill = "foreground"
+italic = true
+
+[[decorations]]
+id = "perf"
+color = "accent"
+fill = "both"
+italic = true
+
+[[decorations]]
+id = "perf_text"
+color = "accent"
+fill = "foreground"
+italic = true
+
+[[decorations]]
 id = "note"
 color = "success"
 fill = "both"
@@ -66,26 +90,26 @@ fill = "foreground"
 italic = true
 
 [[decorations]]
-id = "xxx"
+id = "test"
 color = "accent"
 fill = "both"
 italic = true
 
 [[decorations]]
-id = "xxx_text"
+id = "test_text"
 color = "accent"
 fill = "foreground"
 italic = true
 
 [[decorations]]
-id = "todo_colon"
-color = "info"
+id = "fix_colon"
+color = "error"
 fill = "both"
 hidden = true
 
 [[decorations]]
-id = "fixme_colon"
-color = "error"
+id = "todo_colon"
+color = "info"
 fill = "both"
 hidden = true
 
@@ -96,13 +120,25 @@ fill = "both"
 hidden = true
 
 [[decorations]]
+id = "warn_colon"
+color = "warning"
+fill = "both"
+hidden = true
+
+[[decorations]]
+id = "perf_colon"
+color = "accent"
+fill = "both"
+hidden = true
+
+[[decorations]]
 id = "note_colon"
 color = "success"
 fill = "both"
 hidden = true
 
 [[decorations]]
-id = "xxx_colon"
+id = "test_colon"
 color = "accent"
 fill = "both"
 hidden = true
@@ -125,5 +161,5 @@ event = "on_command"
 
 [[commands]]
 id = "scan"
-title = "Scan for TODO markers"
+title = "Scan for comment markers"
 description = "Refresh marker highlights, gutter signs, and status line counts"

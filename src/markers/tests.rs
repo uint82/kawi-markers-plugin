@@ -27,7 +27,7 @@ fn finds_markers_with_utf8_byte_columns() {
             colon_end: 17,
             text_start: 17,
             text_end: 17,
-            kind: Kind::Fixme,
+            kind: Kind::Fix,
         }
     );
     assert_eq!(
@@ -47,7 +47,7 @@ fn finds_markers_with_utf8_byte_columns() {
 
 #[test]
 fn ignores_embedded_and_lowercase_words() {
-    assert!(scan("TODOLIST todo Todo").is_empty());
+    assert!(scan("TODOLIST todo Todo FIXING BUGS WARNINGLY PASSED_ALL").is_empty());
 }
 
 #[test]
@@ -140,26 +140,26 @@ fn multiple_markers_on_a_line_are_sorted() {
     let markers = scan("TODO: one FIXME: two");
     assert_eq!(markers.len(), 2);
     assert_eq!(markers[0].kind, Kind::Todo);
-    assert_eq!(markers[1].kind, Kind::Fixme);
+    assert_eq!(markers[1].kind, Kind::Fix);
     assert_eq!(markers[0].text_end, 20);
     assert_eq!(markers[1].badge_start, 9);
 }
 
 #[test]
 fn sign_lines_keep_the_highest_severity() {
-    let markers = scan("TODO FIXME\nNOTE");
-    assert_eq!(
-        sign_lines(&markers),
-        vec![(0, Kind::Fixme), (1, Kind::Note)]
-    );
+    let markers = scan("TODO FIX\nNOTE");
+    assert_eq!(sign_lines(&markers), vec![(0, Kind::Fix), (1, Kind::Note)]);
 }
 
 #[test]
 fn counts_summarize_each_kind() {
-    let counts = Counts::from_markers(&scan("TODO TODO FIXME NOTE"));
-    assert_eq!(counts.total(), 4);
-    assert_eq!(counts.message(), "4 markers: TODO 2, FIXME 1, NOTE 1");
-    assert_eq!(counts.status_text(), "markers 4");
+    let counts = Counts::from_markers(&scan("BUG TODO TODO HACK WARNING OPTIMIZE INFO PASSED"));
+    assert_eq!(counts.total(), 8);
+    assert_eq!(
+        counts.message(),
+        "8 markers: FIX 1, TODO 2, HACK 1, WARN 1, PERF 1, NOTE 1, TEST 1"
+    );
+    assert_eq!(counts.status_text(), "markers 8");
     assert_eq!(counts.style(), DecorationStyle::Error);
 }
 
