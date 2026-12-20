@@ -147,7 +147,7 @@ mod tests {
         let markers = scan("TODO FIXME");
         let signs = signs(&markers, true);
         assert_eq!(signs.len(), 1);
-        assert_eq!(signs[0].group, "fixme");
+        assert_eq!(signs[0].group, "fix");
         assert_eq!(signs[0].text, "!");
     }
 
@@ -184,6 +184,14 @@ mod tests {
         assert_eq!(Kind::Todo.group(), "todo");
         assert_eq!(Kind::Todo.colon_group(), "todo_colon");
         assert_eq!(Kind::Todo.text_group(), "todo_text");
-        assert_eq!(Kind::Fixme.group(), "fixme");
+        assert_eq!(Kind::Fix.group(), "fix");
+    }
+
+    #[test]
+    fn alias_decorations_use_the_canonical_group() {
+        let markers = scan("BUG : fix");
+        let counts = Counts::from_markers(&markers);
+        let decorations = decorations(&markers, &counts, false);
+        assert_eq!(groups(&decorations), vec!["fix", "fix_colon", "fix_text"]);
     }
 }
