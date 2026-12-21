@@ -16,7 +16,7 @@ The plugin scans the current buffer for these uppercase tags. Aliases share a ca
 | `NOTE` | `INFO` |
 | `TEST` | `TESTING`, `PASSED`, `FAILED` |
 
-Each marker gets a padded badge with the colon blended into its background, and the rest of the comment is shown in the same color with italics. Aliases use the canonical tag name in summaries. Lines with markers get one gutter sign for the highest-severity category on the line. The status line shows the total marker count while the buffer has at least one marker.
+Each marker gets a padded badge with the tag in bold and the colon blended into its background, and the rest of the comment is shown in the same color with italics. Aliases use the canonical tag name in summaries. Lines with markers get one gutter sign for the highest-severity category on the line. The status line shows the total marker count while the buffer has at least one marker.
 
 The plugin adds one command:
 
@@ -37,7 +37,7 @@ If this plugin is published at `github.com/OWNER/kawi-markers-plugin`, install i
 To install a specific release:
 
 ```text
-:plugin install OWNER/kawi-markers-plugin@v0.2.0
+:plugin install OWNER/kawi-markers-plugin@v0.3.0
 ```
 
 Replace `OWNER` with the GitHub account that owns the repository.
