@@ -1,10 +1,10 @@
 name = "markers"
-version = "0.2.0"
+version = "0.3.0"
 protocol = 1
 runtime = "wasm"
 description = "Highlight FIX, TODO, HACK, WARN, PERF, NOTE, and TEST comment markers"
 component = "markers.wasm"
-sha256 = "sha256:348849de27be4d7654d6fc6798ef3adb605337552f2382f52324cf40358f205a"
+sha256 = "sha256:f602749352ef3f124f64792faaf1812834bd305160981b88dd39457c42db8205"
 timeout_ms = 5000
 subscribes = ["buffer_changed", "buffer_opened", "file_opened", "file_saved", "buffer_closed"]
 
@@ -21,6 +21,7 @@ buffer_changed = 50
 id = "fix"
 color = "error"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -33,6 +34,7 @@ italic = true
 id = "todo"
 color = "info"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -45,6 +47,7 @@ italic = true
 id = "hack"
 color = "warning"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -57,6 +60,7 @@ italic = true
 id = "warn"
 color = "warning"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -69,6 +73,7 @@ italic = true
 id = "perf"
 color = "accent"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -81,6 +86,7 @@ italic = true
 id = "note"
 color = "success"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]
@@ -93,6 +99,7 @@ italic = true
 id = "test"
 color = "accent"
 fill = "both"
+bold = true
 italic = true
 
 [[decorations]]

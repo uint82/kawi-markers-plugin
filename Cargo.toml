@@ -1,6 +1,6 @@
 [package]
 name = "markers"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Highlight FIX, TODO, HACK, WARN, PERF, NOTE, and TEST comment markers in Kawi"
 license = "GPL-3.0-or-later"
