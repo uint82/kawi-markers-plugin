@@ -86,6 +86,6 @@ The plugin does not write to the buffer, read files, spawn processes, or use the
 
 - Plugin API: 1
 - Runtime: WebAssembly
-- SDK: `kawi-plugin-sdk` 0.14.0
+- SDK: `kawi-plugin-sdk` 0.15.0
 
 For local development and release steps, see [DEVELOPING.md](DEVELOPING.md).

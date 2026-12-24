@@ -75,18 +75,27 @@ impl Counts {
     }
 }
 
+#[cfg(test)]
 pub fn scan(text: &str) -> Vec<Marker> {
     let mut markers = Vec::new();
     for (line_index, line) in text.split('\n').enumerate() {
         let Ok(line_number) = u32::try_from(line_index) else {
             break;
         };
-        for kind in Kind::ALL {
-            collect_line(line_number, line, kind, &mut markers);
-        }
+        scan_line(line_number, line, &mut markers);
     }
-    markers.sort_by_key(|marker| (marker.line, marker.badge_start));
+    sort_markers(&mut markers);
     markers
+}
+
+pub fn scan_line(line: u32, text: &str, markers: &mut Vec<Marker>) {
+    for kind in Kind::ALL {
+        collect_line(line, text, kind, markers);
+    }
+}
+
+pub fn sort_markers(markers: &mut [Marker]) {
+    markers.sort_by_key(|marker| (marker.line, marker.badge_start));
 }
 
 pub fn sign_lines(markers: &[Marker]) -> Vec<(u32, Kind)> {

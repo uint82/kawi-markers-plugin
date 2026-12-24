@@ -1,6 +1,6 @@
 use kawi_plugin_sdk::exports::kawi::plugin::callback_handler::{Callback, Guest as CallbackGuest};
 use kawi_plugin_sdk::exports::kawi::plugin::lifecycle::Guest;
-use kawi_plugin_sdk::types::{Argument, Error, Event, SettingValue, State};
+use kawi_plugin_sdk::types::{Argument, Error, Event, LineRange, SettingValue, State};
 use kawi_plugin_sdk::{
     config_read, editor_decorations, editor_read, editor_signs, ui_message, ui_statusline,
     INVALID_PARAMS, STALE_REVISION,
@@ -16,6 +16,8 @@ const COMMAND_ID: &str = "scan";
 const SHOW_SIGNS: &str = "show_signs";
 const SHOW_VIRTUAL_TEXT: &str = "show_virtual_text";
 const STALE_RETRY_LIMIT: usize = 2;
+// Matches the host's line-range limit, so large buffers need the fewest round trips.
+const CHUNK_LINES: u32 = 10_000;
 
 struct Plugin;
 
@@ -67,16 +69,71 @@ fn refresh() -> Result<Counts, Error> {
             Err(error) => return Err(error),
         }
     }
-    Err(last.unwrap_or_else(|| plugin_error(STALE_REVISION, "stale revision")))
+    Err(last.unwrap_or_else(stale_revision))
 }
 
 fn refresh_once() -> Result<Counts, Error> {
-    let state = editor_read::get_state(true)?;
-    let text = state.text.as_deref().unwrap_or_default();
-    let markers = markers::scan(text);
+    let state = editor_read::get_state(false)?;
+    let markers = collect_markers(&state)?;
     let counts = Counts::from_markers(&markers);
     publish(&state, &markers, &counts)?;
     Ok(counts)
+}
+
+fn collect_markers(state: &State) -> Result<Vec<Marker>, Error> {
+    collect_marker_chunks(
+        state.buffer,
+        state.revision,
+        CHUNK_LINES,
+        editor_read::get_lines,
+    )
+}
+
+fn collect_marker_chunks(
+    buffer: u64,
+    revision: u64,
+    chunk_lines: u32,
+    mut fetch: impl FnMut(u32, u32) -> Result<LineRange, Error>,
+) -> Result<Vec<Marker>, Error> {
+    let mut markers = Vec::new();
+    let mut start_line = 0;
+    loop {
+        let range = fetch(start_line, chunk_lines)?;
+        // Mixing lines from another snapshot would produce markers for the wrong revision.
+        if range.buffer != buffer || range.revision != revision {
+            return Err(stale_revision());
+        }
+        scan_range(&range, &mut markers);
+        let Some(next) = next_chunk_start(&range, chunk_lines) else {
+            break;
+        };
+        start_line = next;
+    }
+    markers::sort_markers(&mut markers);
+    Ok(markers)
+}
+
+fn scan_range(range: &LineRange, markers: &mut Vec<Marker>) {
+    for (offset, text) in range.lines.iter().enumerate() {
+        let Ok(offset) = u32::try_from(offset) else {
+            break;
+        };
+        let Some(line) = range.start_line.checked_add(offset) else {
+            break;
+        };
+        markers::scan_line(line, text, markers);
+    }
+}
+
+fn next_chunk_start(range: &LineRange, chunk_lines: u32) -> Option<u32> {
+    if range.lines.len() < usize::try_from(chunk_lines).ok()? {
+        return None;
+    }
+    range.start_line.checked_add(chunk_lines)
+}
+
+fn stale_revision() -> Error {
+    plugin_error(STALE_REVISION, "stale revision")
 }
 
 fn publish(state: &State, markers: &[Marker], counts: &Counts) -> Result<(), Error> {
@@ -115,3 +172,6 @@ impl CallbackGuest for Plugin {
 }
 
 kawi_plugin_sdk::export!(Plugin);
+
+#[cfg(test)]
+mod tests;
