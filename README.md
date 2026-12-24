@@ -37,7 +37,7 @@ If this plugin is published at `github.com/OWNER/kawi-markers-plugin`, install i
 To install a specific release:
 
 ```text
-:plugin install OWNER/kawi-markers-plugin@v0.3.0
+:plugin install OWNER/kawi-markers-plugin@v0.4.0
 ```
 
 Replace `OWNER` with the GitHub account that owns the repository.
