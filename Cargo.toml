@@ -10,6 +10,6 @@ rust-version = "1.98.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-kawi-plugin-sdk = "0.14.0"
+kawi-plugin-sdk = "0.15.0"
 
 [workspace]
