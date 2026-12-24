@@ -68,7 +68,8 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 [[package]]
 name = "kawi-plugin-sdk"
 version = "0.15.0"
-source = "git+https://github.com/uint82/kawi.git?rev=153fd5c6609fbeb64760eae1f8f1a0c351a8ca70#153fd5c6609fbeb64760eae1f8f1a0c351a8ca70"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9c64accb5bd43bb0b507b894ae109be632ce2041948c5fb25881666d81f5c8c"
 dependencies = [
  "wit-bindgen",
 ]

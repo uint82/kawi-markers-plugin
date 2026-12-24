@@ -10,6 +10,6 @@ rust-version = "1.98.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-kawi-plugin-sdk = { git = "https://github.com/uint82/kawi.git", rev = "153fd5c6609fbeb64760eae1f8f1a0c351a8ca70" }
+kawi-plugin-sdk = "0.15.0"
 
 [workspace]
