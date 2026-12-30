@@ -1,10 +1,10 @@
 name = "markers"
-version = "0.4.0"
+version = "0.4.1"
 protocol = 1
 runtime = "wasm"
 description = "Highlight FIX, TODO, HACK, WARN, PERF, NOTE, and TEST comment markers"
 component = "markers.wasm"
-sha256 = "sha256:f5a0ce670470c446ff89f0ee7527ed59cee1ad99dbc6e661ac1034d7966078cd"
+sha256 = "sha256:696dc141ac10c3be43096263ac296a5b6c2a7d8cbd41b393b8e493176da79cb7"
 timeout_ms = 5000
 subscribes = ["buffer_changed", "buffer_opened", "file_opened", "file_saved", "buffer_closed"]
 
